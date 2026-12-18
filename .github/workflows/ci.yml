@@ -28,6 +28,6 @@ jobs:
       - name: Lint
         run: |
           ruff check polscope_library tests
-          black --line-length 120 --check polscope_library tests
+          black --check polscope_library tests
       - name: Test
         run: pytest -q
