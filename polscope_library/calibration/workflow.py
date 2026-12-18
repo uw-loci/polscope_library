@@ -85,7 +85,9 @@ class CalibrationResult:
         return list(self.palette_waves)
 
 
-def extinction_ratio(swing_waves: float, black_level: float, i_extinction: float, i_elliptical: float) -> float:
+def extinction_ratio(
+    swing_waves: float, black_level: float, i_extinction: float, i_elliptical: float
+) -> float:
     """How much brighter a swing state is than extinction, per recOrder.
 
     Not rounded -- recOrder rounds to 2 decimals inside the calculation, which
@@ -96,7 +98,9 @@ def extinction_ratio(swing_waves: float, black_level: float, i_extinction: float
     denominator = i_extinction - black_level
     if denominator <= 0:
         return float("nan")
-    return (1.0 / np.sin(np.pi * swing_waves) ** 2) * (i_elliptical - i_extinction) / denominator + 1.0
+    return (1.0 / np.sin(np.pi * swing_waves) ** 2) * (
+        i_elliptical - i_extinction
+    ) / denominator + 1.0
 
 
 def extinction_ratio_openpolscope(
@@ -124,7 +128,9 @@ def extinction_ratio_openpolscope(
     n = len(values)
     if n == 0:
         raise ValueError("swing_intensities must contain at least one state")
-    denominator = n * (float(i_extinction) - float(black_level)) * np.sin(np.pi * float(swing_waves)) ** 2
+    denominator = (
+        n * (float(i_extinction) - float(black_level)) * np.sin(np.pi * float(swing_waves)) ** 2
+    )
     if denominator <= 0:
         return float("nan")
     return (sum(values) - n * float(i_extinction)) / denominator
@@ -217,7 +223,9 @@ def check_palette_geometry(
     return warnings
 
 
-def resolve_black_level(instrument, settings: CalibrationSettings, warnings: List[str]) -> Tuple[float, str]:
+def resolve_black_level(
+    instrument, settings: CalibrationSettings, warnings: List[str]
+) -> Tuple[float, str]:
     """Black level, by priority: configured, else measured, else assumed zero.
 
     Never a shutter and never a prompt. recOrder asks the operator to close one
@@ -282,9 +290,12 @@ def calibrate(
             seed = (0.0, 0.0)  # unused; the search grids the whole range
         else:
             seed = tuple(
-                ideal_palette(settings.swing_waves, settings.scheme, session.lca_ext_waves, session.lcb_ext_waves)[
-                    index
-                ]
+                ideal_palette(
+                    settings.swing_waves,
+                    settings.scheme,
+                    session.lca_ext_waves,
+                    session.lcb_ext_waves,
+                )[index]
             )
         # The search window must not reach the state's mirror image. Both lie
         # on the reference intensity level -- they are the antipodal Stokes
@@ -301,7 +312,9 @@ def calibrate(
             displacement = abs(seed[axis_index] - centre)
             if displacement > 0:
                 bound_waves = min(bound_waves, displacement)
-        outcome = strategy.solve(session, move, seed=seed, bound_waves=bound_waves, reference=reference)
+        outcome = strategy.solve(
+            session, move, seed=seed, bound_waves=bound_waves, reference=reference
+        )
         palette_waves[move.channel] = (outcome.lca_waves, outcome.lcb_waves)
         intensities[move.channel] = outcome.intensity
 

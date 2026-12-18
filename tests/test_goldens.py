@@ -60,7 +60,9 @@ def test_rules_in_code_match_the_manifest():
 @pytest.mark.parametrize("name", CASE_NAMES)
 def test_golden(name, goldens):
     new = np.asarray(getattr(cases, "case_" + name)())
-    ok, message, measured = compare.compare(goldens[name], new, cases.RULES[name], labels=cases.LABELS.get(name))
+    ok, message, measured = compare.compare(
+        goldens[name], new, cases.RULES[name], labels=cases.LABELS.get(name)
+    )
     if measured:
         print("[golden %s] %s" % (name, measured))
     assert ok, "%s: %s\n(golden recorded at %s, %s; tests/goldens/README.md says what to do)" % (

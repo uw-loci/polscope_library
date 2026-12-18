@@ -11,7 +11,11 @@ import pytest
 from polscope_library.calibration.compensator import compensator_stokes, ideal_palette
 from polscope_library.calibration.simulator import SimulatedPolScope
 from polscope_library.calibration.states import SCHEMES, moves_for
-from polscope_library.calibration.strategies import STRATEGIES, IterativeRefineSearch, SinglePassSearch
+from polscope_library.calibration.strategies import (
+    STRATEGIES,
+    IterativeRefineSearch,
+    SinglePassSearch,
+)
 from polscope_library.calibration.workflow import (
     CalibrationSettings,
     InsufficientSignalError,
@@ -57,7 +61,9 @@ class TestConvergence:
         scope = SimulatedPolScope(read_noise=0.0, residual=rotation(0, 5.0) @ rotation(1, 3.0))
         result = calibrate(scope, CalibrationSettings(swing_waves=0.03), strategy=strategy)
         lca_ext_waves, lcb_ext_waves = result.palette_waves["State0"]
-        assert not np.isclose(lca_ext_waves, 0.25, atol=1e-3), "extinction did not move; test is not testing anything"
+        assert not np.isclose(
+            lca_ext_waves, 0.25, atol=1e-3
+        ), "extinction did not move; test is not testing anything"
         # Every other state must sit correctly about wherever extinction landed.
         want = ideal_palette(0.03, "5-State", lca_ext_waves, lcb_ext_waves)
         assert np.abs(palette_of(result) - want).max() < 1e-3
@@ -74,9 +80,13 @@ class TestConvergence:
 
     @pytest.mark.parametrize("scheme", SCHEMES)
     def test_both_strategies_agree(self, scheme):
-        kwargs = dict(read_noise=0.0, residual=rotation(1, 3.0))
-        a = calibrate(SimulatedPolScope(**kwargs), CalibrationSettings(scheme=scheme), strategy="single_pass")
-        b = calibrate(SimulatedPolScope(**kwargs), CalibrationSettings(scheme=scheme), strategy="iterative")
+        kwargs = {"read_noise": 0.0, "residual": rotation(1, 3.0)}
+        a = calibrate(
+            SimulatedPolScope(**kwargs), CalibrationSettings(scheme=scheme), strategy="single_pass"
+        )
+        b = calibrate(
+            SimulatedPolScope(**kwargs), CalibrationSettings(scheme=scheme), strategy="iterative"
+        )
         assert np.abs(palette_of(a) - palette_of(b)).max() < 1e-3
 
     def test_iterating_costs_more_exposures(self):
@@ -123,11 +133,19 @@ class TestTheMirrorSolution:
         move = next(m for m in moves_for("5-State") if m.name == "I45")
         seed = tuple(ideal_palette(0.03, "5-State")[2])  # (0.25, 0.53)
 
-        narrow = SinglePassSearch().solve(session, move, seed=seed, bound_waves=0.03, reference=i_elliptical)
-        wide = SinglePassSearch().solve(session, move, seed=seed, bound_waves=0.5, reference=i_elliptical)
+        narrow = SinglePassSearch().solve(
+            session, move, seed=seed, bound_waves=0.03, reference=i_elliptical
+        )
+        wide = SinglePassSearch().solve(
+            session, move, seed=seed, bound_waves=0.5, reference=i_elliptical
+        )
 
-        assert narrow.lcb_waves == pytest.approx(0.53, abs=1e-3), "the derived bound should hold the correct branch"
-        assert abs(wide.lcb_waves - 0.53) > 0.01, "a wide window should reach the twin -- if not, the hazard is gone"
+        assert narrow.lcb_waves == pytest.approx(
+            0.53, abs=1e-3
+        ), "the derived bound should hold the correct branch"
+        assert (
+            abs(wide.lcb_waves - 0.53) > 0.01
+        ), "a wide window should reach the twin -- if not, the hazard is gone"
         # Both are equally good by the cost function, which is exactly the problem.
         assert abs(narrow.residual) == pytest.approx(abs(wide.residual), abs=1e-3)
 
@@ -162,7 +180,9 @@ class TestSchemeTable:
 
 class TestBlackLevel:
     def test_configured_value_wins(self):
-        level, source = resolve_black_level(SimulatedPolScope(), CalibrationSettings(black_level=102.0), [])
+        level, source = resolve_black_level(
+            SimulatedPolScope(), CalibrationSettings(black_level=102.0), []
+        )
         assert (level, source) == (102.0, "configured")
 
     def test_otherwise_measured_from_a_dark_frame(self):
@@ -185,7 +205,9 @@ class TestBlackLevel:
         assert warnings and "overstated" in warnings[0]
 
     def test_source_is_recorded_in_the_result(self):
-        result = calibrate(SimulatedPolScope(read_noise=0.0), CalibrationSettings(black_level=102.0))
+        result = calibrate(
+            SimulatedPolScope(read_noise=0.0), CalibrationSettings(black_level=102.0)
+        )
         assert result.black_level_source == "configured"
 
 
@@ -198,7 +220,8 @@ class TestExtinctionRatio:
         assert extinction_ratio(0.03, 102.0, 1268.03, 3981.32) == pytest.approx(263.74, abs=0.01)
 
     @pytest.mark.parametrize(
-        "ratio,expected", [(300, "good"), (100, "good"), (99, "acceptable"), (80, "acceptable"), (79, "poor")]
+        "ratio,expected",
+        [(300, "good"), (100, "good"), (99, "acceptable"), (80, "acceptable"), (79, "poor")],
     )
     def test_bands(self, ratio, expected):
         assert assess(ratio) == expected

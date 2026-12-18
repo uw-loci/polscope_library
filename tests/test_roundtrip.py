@@ -24,7 +24,9 @@ SWING = 0.03
 WAVELENGTH_NM = 549.0
 
 
-def synth_states(retardance_rad, orientation_rad, transmittance=1000.0, depolarization=1.0, scheme="5-State"):
+def synth_states(
+    retardance_rad, orientation_rad, transmittance=1000.0, depolarization=1.0, scheme="5-State"
+):
     """Generate polarization-state intensities from known sample parameters."""
     s = stokes_after_adr(
         retardance_rad,
@@ -92,8 +94,12 @@ class TestRoundTrip:
             err_msg="retardance not recovered",
         )
         # Orientation is axial, so compare modulo pi via the doubled angle.
-        np.testing.assert_allclose(np.sin(2 * out.orientation_rad), np.sin(2 * orientation), atol=1e-6)
-        np.testing.assert_allclose(np.cos(2 * out.orientation_rad), np.cos(2 * orientation), atol=1e-6)
+        np.testing.assert_allclose(
+            np.sin(2 * out.orientation_rad), np.sin(2 * orientation), atol=1e-6
+        )
+        np.testing.assert_allclose(
+            np.cos(2 * out.orientation_rad), np.cos(2 * orientation), atol=1e-6
+        )
 
     def test_recovers_transmittance_and_depolarization(self):
         ret = np.full((8, 8), 0.4)
@@ -114,7 +120,9 @@ class TestRoundTrip:
         ori = np.full((8, 8), 0.3)
         states = synth_states(ret, ori)
         correct = reconstruct(states, swing_waves=SWING, wavelength_nm=WAVELENGTH_NM)
-        permuted = reconstruct(states[[0, 2, 1, 4, 3]], swing_waves=SWING, wavelength_nm=WAVELENGTH_NM)
+        permuted = reconstruct(
+            states[[0, 2, 1, 4, 3]], swing_waves=SWING, wavelength_nm=WAVELENGTH_NM
+        )
 
         # Retardance survives the permutation; orientation does not.
         np.testing.assert_allclose(permuted.retardance_nm, correct.retardance_nm, atol=1e-6)
@@ -153,7 +161,11 @@ class TestBackgroundCorrection:
 
         uncorrected = reconstruct(both, swing_waves=SWING, wavelength_nm=WAVELENGTH_NM)
         corrected = reconstruct(
-            both, swing_waves=SWING, wavelength_nm=WAVELENGTH_NM, background_intensities=bg_states, denom_floor=1e-12
+            both,
+            swing_waves=SWING,
+            wavelength_nm=WAVELENGTH_NM,
+            background_intensities=bg_states,
+            denom_floor=1e-12,
         )
         truth = radians_to_nanometers(sample_ret, WAVELENGTH_NM)
 
@@ -177,7 +189,11 @@ class TestBackgroundCorrection:
         perfect_bg = synth_states(np.zeros((h, w)), np.zeros((h, w)))  # zero retardance -> s1=s2=0
 
         floored = reconstruct(
-            states, swing_waves=SWING, wavelength_nm=WAVELENGTH_NM, background_intensities=perfect_bg, denom_floor=1e-12
+            states,
+            swing_waves=SWING,
+            wavelength_nm=WAVELENGTH_NM,
+            background_intensities=perfect_bg,
+            denom_floor=1e-12,
         )
         assert np.all(np.isfinite(floored.retardance_nm)), "denom_floor did not prevent NaN"
 
@@ -200,5 +216,12 @@ class TestOrientationEncoding:
         naive = np.rad2deg(np.mean([a, b]))
         assert 89 < naive < 91, "the naive average should be the wrong ~90 deg this guards against"
 
-        vector_mean = np.rad2deg(0.5 * np.arctan2(np.mean(res.orientation_sin2), np.mean(res.orientation_cos2))) % 180
-        assert vector_mean < 1.0 or vector_mean > 179.0, f"circular mean should be near 0/180, got {vector_mean}"
+        vector_mean = (
+            np.rad2deg(
+                0.5 * np.arctan2(np.mean(res.orientation_sin2), np.mean(res.orientation_cos2))
+            )
+            % 180
+        )
+        assert (
+            vector_mean < 1.0 or vector_mean > 179.0
+        ), f"circular mean should be near 0/180, got {vector_mean}"

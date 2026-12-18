@@ -72,7 +72,9 @@ class TestPhysics:
         swing_waves = 0.03
         i_ext = scope.intensity_at(0.25, 0.50)
         i_ell = scope.intensity_at(0.25 - swing_waves, 0.50)
-        er = (1 / np.sin(np.pi * swing_waves) ** 2) * (i_ell - i_ext) / (i_ext - scope.black_level) + 1
+        er = (1 / np.sin(np.pi * swing_waves) ** 2) * (i_ell - i_ext) / (
+            i_ext - scope.black_level
+        ) + 1
         assert 240 < er < 300, f"extinction ratio {er:.1f} is not bench-like"
 
     def test_perfect_polarization_gives_unbounded_extinction_ratio(self):
@@ -87,7 +89,9 @@ class TestPhysics:
         from polscope_library import mueller_from_stokes, stokes_after_adr
 
         sample = mueller_from_stokes(
-            *stokes_after_adr(retardance=0.5, orientation=0.3, transmittance=1.0, depolarization=1.0),
+            *stokes_after_adr(
+                retardance=0.5, orientation=0.3, transmittance=1.0, depolarization=1.0
+            ),
             direction="forward",
         )
         clear = SimulatedPolScope(read_noise=0.0)
@@ -130,4 +134,6 @@ class TestMeasurement:
     def test_noise_is_reproducible_from_the_seed(self):
         a = SimulatedPolScope(read_noise=5.0, rng=np.random.default_rng(7))
         b = SimulatedPolScope(read_noise=5.0, rng=np.random.default_rng(7))
-        assert [a.measure_intensity() for _ in range(5)] == [b.measure_intensity() for _ in range(5)]
+        assert [a.measure_intensity() for _ in range(5)] == [
+            b.measure_intensity() for _ in range(5)
+        ]

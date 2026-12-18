@@ -136,7 +136,9 @@ def rotation(axis, degrees):
 
 
 def simulated_scope():
-    return SimulatedPolScope(read_noise=0.0, residual=rotation(0, 4.0) @ rotation(1, 2.5), hysteresis=0.02)
+    return SimulatedPolScope(
+        read_noise=0.0, residual=rotation(0, 4.0) @ rotation(1, 2.5), hysteresis=0.02
+    )
 
 
 @functools.lru_cache(maxsize=None)
@@ -161,7 +163,9 @@ def case_intensity_to_stokes_5state():
 
 
 def case_stokes_from_intensities_refslide():
-    return stokes_from_intensities(library_order(crop(REFSLIDE)["sample_states"]), float(crop(REFSLIDE)["swing"]))
+    return stokes_from_intensities(
+        library_order(crop(REFSLIDE)["sample_states"]), float(crop(REFSLIDE)["swing"])
+    )
 
 
 # --------------------------------------------------------------------------- reconstruction on the real crops
@@ -233,7 +237,9 @@ def case_openpolscope_raw_dead():
 
 def _estimated_background():
     settings = EstimatedBackground(order=1, block_size=8, max_block_retardance_nm=None)
-    return reconstruct(method="openpolscope", estimated_background=settings, **_fixture_args(REFSLIDE))
+    return reconstruct(
+        method="openpolscope", estimated_background=settings, **_fixture_args(REFSLIDE)
+    )
 
 
 def case_estimated_background_retardance_nm_refslide():
@@ -246,7 +252,13 @@ def case_estimated_background_orientation_refslide():
 
 def case_estimated_background_fit_refslide():
     fit = _estimated_background().background_fit
-    values = [float(fit.applied), fit.blocks_total, fit.blocks_used, fit.peak_removed_nm, fit.mean_removed_nm]
+    values = [
+        float(fit.applied),
+        fit.blocks_total,
+        fit.blocks_used,
+        fit.peak_removed_nm,
+        fit.mean_removed_nm,
+    ]
     return np.asarray(values, dtype=np.float64)
 
 
@@ -352,7 +364,13 @@ def case_fit_residual_background_v():
 
 def case_fit_residual_background_fit():
     fit = _residual_fit()[2]
-    values = [float(fit.applied), fit.blocks_total, fit.blocks_used, fit.peak_removed_nm, fit.mean_removed_nm]
+    values = [
+        float(fit.applied),
+        fit.blocks_total,
+        fit.blocks_used,
+        fit.peak_removed_nm,
+        fit.mean_removed_nm,
+    ]
     return np.asarray(values, dtype=np.float64)
 
 
@@ -384,7 +402,9 @@ def case_ideal_palette_4state():
 
 
 def case_swing_state_distances_5state():
-    palette = {"state%d" % i: tuple(row) for i, row in enumerate(ideal_palette(SWING, scheme="5-State"))}
+    palette = {
+        "state%d" % i: tuple(row) for i, row in enumerate(ideal_palette(SWING, scheme="5-State"))
+    }
     d = swing_state_distances(palette)
     return np.asarray([d[k] for k in d], dtype=np.float64)
 
@@ -404,7 +424,9 @@ def case_calibrate_single_pass_palette():
 
 def case_calibrate_single_pass_summary():
     r = calibration("single_pass")
-    return np.asarray([r.extinction_ratio, r.black_level, r.exposures, len(r.warnings)], dtype=np.float64)
+    return np.asarray(
+        [r.extinction_ratio, r.black_level, r.exposures, len(r.warnings)], dtype=np.float64
+    )
 
 
 def case_calibrate_iterative_palette():
@@ -413,7 +435,9 @@ def case_calibrate_iterative_palette():
 
 def case_calibrate_iterative_summary():
     r = calibration("iterative")
-    return np.asarray([r.extinction_ratio, r.black_level, r.exposures, len(r.warnings)], dtype=np.float64)
+    return np.asarray(
+        [r.extinction_ratio, r.black_level, r.exposures, len(r.warnings)], dtype=np.float64
+    )
 
 
 # --------------------------------------------------------------------------- fringe sweep
@@ -475,15 +499,30 @@ _RAD = {"kind": "angle", "period": np.pi, "atol": 1e-12, "reason": _TRIG}
 _NM = {"kind": "tolerance", "atol": 1e-9, "rtol": 1e-12, "reason": _TRIG + "; " + _MATMUL}
 
 RULES = {
-    "stokes_to_intensity_5state": {"kind": "tolerance", "atol": 1e-15, "rtol": 1e-14, "reason": _TRIG},
-    "stokes_to_intensity_4state": {"kind": "tolerance", "atol": 1e-15, "rtol": 1e-14, "reason": _TRIG},
+    "stokes_to_intensity_5state": {
+        "kind": "tolerance",
+        "atol": 1e-15,
+        "rtol": 1e-14,
+        "reason": _TRIG,
+    },
+    "stokes_to_intensity_4state": {
+        "kind": "tolerance",
+        "atol": 1e-15,
+        "rtol": 1e-14,
+        "reason": _TRIG,
+    },
     "intensity_to_stokes_5state": {
         "kind": "tolerance",
         "atol": 1e-13,
         "rtol": 1e-13,
         "reason": _TRIG + "; pseudo-inverse through LAPACK",
     },
-    "stokes_from_intensities_refslide": {"kind": "tolerance", "atol": 1e-9, "rtol": 1e-12, "reason": _MATMUL},
+    "stokes_from_intensities_refslide": {
+        "kind": "tolerance",
+        "atol": 1e-9,
+        "rtol": 1e-12,
+        "reason": _MATMUL,
+    },
     "qlipp_retardance_nm_refslide": _NM,
     "qlipp_orientation_refslide": _RAD,
     "qlipp_transmittance_refslide": _NM,
@@ -494,7 +533,12 @@ RULES = {
     "openpolscope_orientation_refslide": _RAD,
     "openpolscope_retardance_nm_2026_10_16": _NM,
     "openpolscope_orientation_2026_10_16": _RAD,
-    "openpolscope_raw_retardance_rad": {"kind": "tolerance", "atol": 1e-12, "rtol": 1e-12, "reason": _TRIG},
+    "openpolscope_raw_retardance_rad": {
+        "kind": "tolerance",
+        "atol": 1e-12,
+        "rtol": 1e-12,
+        "reason": _TRIG,
+    },
     "openpolscope_raw_orientation_mirrored": _RAD,
     "openpolscope_raw_dead": {"kind": "exact"},
     "estimated_background_retardance_nm_refslide": {
@@ -509,45 +553,120 @@ RULES = {
         "atol": 1e-10,
         "reason": _TRIG + "; " + _LSTSQ,
     },
-    "estimated_background_fit_refslide": {"kind": "tolerance", "atol": 1e-9, "rtol": 1e-10, "reason": _LSTSQ},
+    "estimated_background_fit_refslide": {
+        "kind": "tolerance",
+        "atol": 1e-9,
+        "rtol": 1e-10,
+        "reason": _LSTSQ,
+    },
     "stokes_after_adr": {"kind": "tolerance", "atol": 1e-12, "rtol": 1e-13, "reason": _TRIG},
-    "synthetic_states_5state": {"kind": "tolerance", "atol": 1e-9, "rtol": 1e-12, "reason": _TRIG + "; " + _MATMUL},
-    "adr_roundtrip_retardance": {"kind": "tolerance", "atol": 1e-12, "rtol": 1e-12, "reason": _TRIG + "; " + _MATMUL},
+    "synthetic_states_5state": {
+        "kind": "tolerance",
+        "atol": 1e-9,
+        "rtol": 1e-12,
+        "reason": _TRIG + "; " + _MATMUL,
+    },
+    "adr_roundtrip_retardance": {
+        "kind": "tolerance",
+        "atol": 1e-12,
+        "rtol": 1e-12,
+        "reason": _TRIG + "; " + _MATMUL,
+    },
     "adr_roundtrip_orientation": _RAD,
-    "adr_roundtrip_transmittance": {"kind": "tolerance", "atol": 1e-9, "rtol": 1e-12, "reason": _TRIG + "; " + _MATMUL},
+    "adr_roundtrip_transmittance": {
+        "kind": "tolerance",
+        "atol": 1e-9,
+        "rtol": 1e-12,
+        "reason": _TRIG + "; " + _MATMUL,
+    },
     "adr_roundtrip_depolarization": {
         "kind": "tolerance",
         "atol": 1e-12,
         "rtol": 1e-12,
         "reason": _TRIG + "; " + _MATMUL,
     },
-    "mueller_from_stokes_forward": {"kind": "tolerance", "atol": 1e-12, "rtol": 1e-13, "reason": _TRIG},
-    "mueller_from_stokes_inverse": {"kind": "tolerance", "atol": 1e-12, "rtol": 1e-13, "reason": _TRIG},
+    "mueller_from_stokes_forward": {
+        "kind": "tolerance",
+        "atol": 1e-12,
+        "rtol": 1e-13,
+        "reason": _TRIG,
+    },
+    "mueller_from_stokes_inverse": {
+        "kind": "tolerance",
+        "atol": 1e-12,
+        "rtol": 1e-13,
+        "reason": _TRIG,
+    },
     "radians_to_nanometers": {"kind": "exact"},
     "orientation_offset_rotate_flip": _RAD,
     "transform_orientation_flip_x_rotate_30": _RAD,
     "average_orientation_weighted": _RAD,
     "orientation_vector": {"kind": "tolerance", "atol": 1e-15, "rtol": 1e-14, "reason": _TRIG},
     "orientation_vector_roundtrip": _RAD,
-    "estimate_background_order2": {"kind": "tolerance", "atol": 1e-10, "rtol": 1e-10, "reason": _LSTSQ},
-    "estimate_background_order1_masked": {"kind": "tolerance", "atol": 1e-10, "rtol": 1e-10, "reason": _LSTSQ},
-    "fit_residual_background_u": {"kind": "tolerance", "atol": 1e-12, "rtol": 1e-10, "reason": _LSTSQ},
-    "fit_residual_background_v": {"kind": "tolerance", "atol": 1e-12, "rtol": 1e-10, "reason": _LSTSQ},
-    "fit_residual_background_fit": {"kind": "tolerance", "atol": 1e-9, "rtol": 1e-10, "reason": _LSTSQ},
+    "estimate_background_order2": {
+        "kind": "tolerance",
+        "atol": 1e-10,
+        "rtol": 1e-10,
+        "reason": _LSTSQ,
+    },
+    "estimate_background_order1_masked": {
+        "kind": "tolerance",
+        "atol": 1e-10,
+        "rtol": 1e-10,
+        "reason": _LSTSQ,
+    },
+    "fit_residual_background_u": {
+        "kind": "tolerance",
+        "atol": 1e-12,
+        "rtol": 1e-10,
+        "reason": _LSTSQ,
+    },
+    "fit_residual_background_v": {
+        "kind": "tolerance",
+        "atol": 1e-12,
+        "rtol": 1e-10,
+        "reason": _LSTSQ,
+    },
+    "fit_residual_background_fit": {
+        "kind": "tolerance",
+        "atol": 1e-9,
+        "rtol": 1e-10,
+        "reason": _LSTSQ,
+    },
     "compensator_stokes_grid": {"kind": "tolerance", "atol": 1e-15, "rtol": 1e-14, "reason": _TRIG},
-    "retardances_for_stokes_roundtrip": {"kind": "tolerance", "atol": 1e-13, "rtol": 1e-13, "reason": _TRIG},
+    "retardances_for_stokes_roundtrip": {
+        "kind": "tolerance",
+        "atol": 1e-13,
+        "rtol": 1e-13,
+        "reason": _TRIG,
+    },
     "ideal_palette_5state": {"kind": "tolerance", "atol": 1e-13, "rtol": 1e-13, "reason": _TRIG},
     "ideal_palette_4state": {"kind": "tolerance", "atol": 1e-13, "rtol": 1e-13, "reason": _TRIG},
-    "swing_state_distances_5state": {"kind": "tolerance", "atol": 1e-13, "rtol": 1e-13, "reason": _TRIG},
+    "swing_state_distances_5state": {
+        "kind": "tolerance",
+        "atol": 1e-13,
+        "rtol": 1e-13,
+        "reason": _TRIG,
+    },
     "extinction_ratios": {"kind": "tolerance", "atol": 1e-12, "rtol": 1e-13, "reason": _TRIG},
-    "calibrate_single_pass_palette": {"kind": "tolerance", "atol": 2e-5, "rtol": 0.0, "reason": _SEARCH},
+    "calibrate_single_pass_palette": {
+        "kind": "tolerance",
+        "atol": 2e-5,
+        "rtol": 0.0,
+        "reason": _SEARCH,
+    },
     "calibrate_single_pass_summary": {
         "kind": "tolerance",
         "atol": 0.0,
         "rtol": 1e-3,
         "reason": _RATIO,
     },
-    "calibrate_iterative_palette": {"kind": "tolerance", "atol": 2e-5, "rtol": 0.0, "reason": _SEARCH},
+    "calibrate_iterative_palette": {
+        "kind": "tolerance",
+        "atol": 2e-5,
+        "rtol": 0.0,
+        "reason": _SEARCH,
+    },
     "calibrate_iterative_summary": {
         "kind": "tolerance",
         "atol": 0.0,
@@ -594,7 +713,13 @@ LABELS = {
         "peak_removed_nm",
         "mean_removed_nm",
     ],
-    "fit_residual_background_fit": ["applied", "blocks_total", "blocks_used", "peak_removed_nm", "mean_removed_nm"],
+    "fit_residual_background_fit": [
+        "applied",
+        "blocks_total",
+        "blocks_used",
+        "peak_removed_nm",
+        "mean_removed_nm",
+    ],
     "extinction_ratios": ["recorder", "openpolscope", "scheme_check"],
     "calibrate_single_pass_summary": ["extinction_ratio", "black_level", "exposures", "n_warnings"],
     "calibrate_iterative_summary": ["extinction_ratio", "black_level", "exposures", "n_warnings"],

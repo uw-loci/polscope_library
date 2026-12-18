@@ -39,7 +39,9 @@ def ramp_nm(lo=1.0, hi=3.0, shape=SHAPE, bend=0.0):
 
 def states_for(retardance_nm, transmittance=2000.0):
     ret = nm_to_rad(retardance_nm)
-    s = stokes_after_adr(ret, np.full(ret.shape, AXIS), np.full(ret.shape, transmittance), np.ones(ret.shape))
+    s = stokes_after_adr(
+        ret, np.full(ret.shape, AXIS), np.full(ret.shape, transmittance), np.ones(ret.shape)
+    )
     return mmul(calculate_stokes_to_intensity_matrix(SWING), np.stack(s))
 
 
@@ -59,19 +61,25 @@ class TestSurfaceFitPort:
         centres are where the fit thinks they are."""
         y, x = np.mgrid[0:200, 0:300].astype(float)
         image = 3.0 + 0.01 * x - 0.02 * y
-        np.testing.assert_allclose(estimate_background(image, order=2, block_size=20), image, rtol=0, atol=1e-9)
+        np.testing.assert_allclose(
+            estimate_background(image, order=2, block_size=20), image, rtol=0, atol=1e-9
+        )
 
     def test_recovers_a_quadratic_closely(self):
         """Curvature shifts a block's median off its centre value by a little,
         in upstream as here; the fit is close, not exact."""
         y, x = np.mgrid[0:200, 0:300].astype(float)
         image = 3.0 + 0.01 * x - 0.02 * y + 1e-4 * x * y + 2e-5 * x**2 - 3e-5 * y**2
-        np.testing.assert_allclose(estimate_background(image, order=2, block_size=20), image, rtol=0, atol=5e-3)
+        np.testing.assert_allclose(
+            estimate_background(image, order=2, block_size=20), image, rtol=0, atol=5e-3
+        )
 
     def test_block_median_ignores_a_small_bright_feature(self):
         image = np.full((128, 128), 5.0)
         image[40:44, 40:44] = 1000.0  # well under half of one 32 px block
-        np.testing.assert_allclose(estimate_background(image, order=1, block_size=32), 5.0, atol=1e-9)
+        np.testing.assert_allclose(
+            estimate_background(image, order=1, block_size=32), 5.0, atol=1e-9
+        )
 
     def test_block_larger_than_image_is_refused(self):
         with pytest.raises(ValueError, match="larger than the image"):
@@ -83,7 +91,9 @@ class TestResidualRemoval:
     def test_clear_tile_goes_to_zero(self, method):
         states = states_for(ramp_nm())
         before = reconstruct(states, SWING, WAVELENGTH_NM, method=method)
-        after = reconstruct(states, SWING, WAVELENGTH_NM, method=method, estimated_background=EstimatedBackground())
+        after = reconstruct(
+            states, SWING, WAVELENGTH_NM, method=method, estimated_background=EstimatedBackground()
+        )
         assert np.ptp(before.retardance_nm) > 1.9  # the ramp is there
         assert after.background_fit.applied
         # What is left is the noise-free fit error of a tan-space surface:
@@ -95,7 +105,9 @@ class TestResidualRemoval:
     def test_specimen_keeps_its_retardance(self, method):
         patch, box = specimen_patch(20.0)
         states = states_for(ramp_nm() + patch)
-        out = reconstruct(states, SWING, WAVELENGTH_NM, method=method, estimated_background=EstimatedBackground())
+        out = reconstruct(
+            states, SWING, WAVELENGTH_NM, method=method, estimated_background=EstimatedBackground()
+        )
         assert out.background_fit.applied
         # Retarders on one axis add in retardance, but the fit subtracts in
         # tan(retardance): 20 nm on a 3 nm residual comes back ~0.15 nm high.
@@ -116,7 +128,9 @@ class TestResidualRemoval:
             estimated_background=EstimatedBackground(),
         )
         reference = reconstruct(states_for(patch + 1e-9), SWING, WAVELENGTH_NM, method=method)
-        np.testing.assert_allclose(out.orientation_rad[box], reference.orientation_rad[box], atol=1e-3)
+        np.testing.assert_allclose(
+            out.orientation_rad[box], reference.orientation_rad[box], atol=1e-3
+        )
 
     def test_not_requested_means_no_report_and_no_change(self, method):
         states = states_for(ramp_nm())
@@ -130,7 +144,9 @@ class TestResidualRemoval:
         not be fitted away."""
         states = states_for(ramp_nm() + 30.0)
         plain = reconstruct(states, SWING, WAVELENGTH_NM, method=method)
-        out = reconstruct(states, SWING, WAVELENGTH_NM, method=method, estimated_background=EstimatedBackground())
+        out = reconstruct(
+            states, SWING, WAVELENGTH_NM, method=method, estimated_background=EstimatedBackground()
+        )
         assert not out.background_fit.applied
         assert "mostly specimen" in out.background_fit.reason
         assert out.background_fit.blocks_used == 0

@@ -124,7 +124,9 @@ def reconstruct_openpolscope(
     """
     states = np.asarray(intensities, dtype=np.float64)
     if states.ndim < 2:
-        raise ValueError(f"intensities must have a leading state axis plus spatial axes; got shape {states.shape}")
+        raise ValueError(
+            f"intensities must have a leading state axis plus spatial axes; got shape {states.shape}"
+        )
     if states.shape[0] != 5:
         raise NotImplementedError(
             f"method='openpolscope' implements OpenPolScope's 5-frame algorithm only; got {states.shape[0]} "
@@ -133,7 +135,9 @@ def reconstruct_openpolscope(
         )
 
     stage = corrected_differences(states, background_intensities, black_level)
-    return retardance_and_orientation(stage, swing_waves, azimuth_reference_deg=azimuth_reference_deg, mirror=mirror)
+    return retardance_and_orientation(
+        stage, swing_waves, azimuth_reference_deg=azimuth_reference_deg, mirror=mirror
+    )
 
 
 @dataclass
@@ -155,7 +159,9 @@ class CorrectedDifferences:
     azimuth_from_raw: np.ndarray
 
 
-def corrected_differences(states, background_intensities=None, black_level=0.0) -> CorrectedDifferences:
+def corrected_differences(
+    states, background_intensities=None, black_level=0.0
+) -> CorrectedDifferences:
     """First half of :func:`reconstruct_openpolscope`: differences, with the
     measured background subtracted when one is given."""
     a_raw, b_raw, den, a, b, swing_sum = _differences(states, black_level)
@@ -167,7 +173,9 @@ def corrected_differences(states, background_intensities=None, black_level=0.0) 
     else:
         bg = np.asarray(background_intensities, dtype=np.float64)
         if bg.shape != states.shape:
-            raise ValueError(f"background_intensities shape {bg.shape} must match intensities shape {states.shape}")
+            raise ValueError(
+                f"background_intensities shape {bg.shape} must match intensities shape {states.shape}"
+            )
         _, _, _, bg_a, bg_b, _ = _differences(bg, black_level)
         a = a - bg_a
         b = b - bg_b
@@ -205,7 +213,9 @@ def retardance_and_orientation(
     a_az = np.where(stage.azimuth_from_raw, stage.a_raw, a)
     b_az = np.where(stage.azimuth_from_raw, stage.b_raw, b)
     # OpenPolScope: (azimRef + 90 + 90 * atan2(a, b) / pi) mod 180, in degrees.
-    azimuth_deg = (float(azimuth_reference_deg) + 90.0 + np.degrees(np.arctan2(a_az, b_az)) / 2.0) % 180.0
+    azimuth_deg = (
+        float(azimuth_reference_deg) + 90.0 + np.degrees(np.arctan2(a_az, b_az)) / 2.0
+    ) % 180.0
     azimuth_deg = np.where((a_az == 0.0) & (b_az == 0.0), 0.0, azimuth_deg)
     if mirror:
         azimuth_deg = 180.0 - azimuth_deg

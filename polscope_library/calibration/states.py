@@ -98,4 +98,6 @@ def moves_for(scheme: str):
     try:
         return SCHEME_MOVES[scheme]
     except KeyError:
-        raise ValueError(f"unknown calibration scheme {scheme!r}; expected one of {list(SCHEME_MOVES)}") from None
+        raise ValueError(
+            f"unknown calibration scheme {scheme!r}; expected one of {list(SCHEME_MOVES)}"
+        ) from None

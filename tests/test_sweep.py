@@ -27,7 +27,11 @@ def real_curve(axis="A"):
     """The rig's own curve at 546 nm, as (volts, waves). Skips if absent."""
     if not CURVE_FILE.exists():
         pytest.skip("the rig's Meadowlark curve is not available here")
-    rows = [ln.rstrip("\r\n") for ln in CURVE_FILE.read_text().splitlines() if ln.strip() and not ln.startswith("-")]
+    rows = [
+        ln.rstrip("\r\n")
+        for ln in CURVE_FILE.read_text().splitlines()
+        if ln.strip() and not ln.startswith("-")
+    ]
     data = np.array([[float(x) if x.strip() else np.nan for x in r.split(",")] for r in rows[2:]])
     volts, nm = data[:, 3], data[:, 4 if axis == "A" else 5]
     good = ~(np.isnan(volts) | np.isnan(nm))
@@ -142,7 +146,9 @@ class TestCurve:
         curve = curve_from_sweep(volts, signal)
         for target in (0.25, 0.5, 0.75):
             if curve.span_waves[0] <= target <= curve.span_waves[1]:
-                assert float(curve.retardance_for(curve.voltage_for(target))) == pytest.approx(target, abs=1e-3)
+                assert float(curve.retardance_for(curve.voltage_for(target))) == pytest.approx(
+                    target, abs=1e-3
+                )
 
     def test_retardance_falls_as_voltage_rises(self):
         volts = np.linspace(0.0, 20.0, 201)

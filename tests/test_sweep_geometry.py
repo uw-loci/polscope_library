@@ -35,8 +35,10 @@ VOLTS = np.linspace(0.0, 20.0, 801)
 @pytest.mark.parametrize("axis", ["LCA", "LCB"])
 def test_each_crystal_is_recovered_with_its_own_geometry(axis):
     g = SWEEP_GEOMETRY[axis]
-    curve = curve_from_sweep(VOLTS, simulated_sweep(axis, g.partner_waves, VOLTS), offset_waves=g.offset_waves)
-    inside = (VOLTS > curve.voltages.min()) & (VOLTS < curve.voltages.max())
+    curve = curve_from_sweep(
+        VOLTS, simulated_sweep(axis, g.partner_waves, VOLTS), offset_waves=g.offset_waves
+    )
+    inside = (curve.voltages.min() < VOLTS) & (curve.voltages.max() > VOLTS)
     error = np.abs(curve.retardance_for(VOLTS[inside]) - crystal(VOLTS[inside]))
     assert error.max() < 0.01, f"{axis}: worst error {error.max():.4f} waves"
 
@@ -55,7 +57,9 @@ def test_lcb_without_the_offset_reads_a_quarter_wave_low():
 
 def test_offset_moves_the_landmarks_too():
     g = SWEEP_GEOMETRY["LCB"]
-    curve = curve_from_sweep(VOLTS, simulated_sweep("LCB", 0.25, VOLTS), offset_waves=g.offset_waves)
+    curve = curve_from_sweep(
+        VOLTS, simulated_sweep("LCB", 0.25, VOLTS), offset_waves=g.offset_waves
+    )
     for lm in curve.landmarks:
         expected = 0.5 if lm.kind == "min" else 0.0
         assert lm.retardance_waves % 1.0 == pytest.approx(expected, abs=1e-9)
@@ -88,11 +92,15 @@ def test_trace_volts_are_none_without_get_voltage():
     assert all(p.lca_volts is None and p.lcb_volts is None for p in result.trace)
 
 
-@pytest.mark.parametrize("axis, waves", [("LCA", 0.22), ("LCA", 0.28), ("LCB", 0.415), ("LCB", 0.44), ("LCB", 0.455)])
+@pytest.mark.parametrize(
+    "axis, waves", [("LCA", 0.22), ("LCA", 0.28), ("LCB", 0.415), ("LCB", 0.44), ("LCB", 0.455)]
+)
 def test_working_points_below_the_last_fringe_are_measured(axis, waves):
     """Both crystals work below their lowest fringe (0.25 for LC-A, 0.5 for LC-B)."""
     g = SWEEP_GEOMETRY[axis]
-    curve = curve_from_sweep(VOLTS, simulated_sweep(axis, g.partner_waves, VOLTS), offset_waves=g.offset_waves)
+    curve = curve_from_sweep(
+        VOLTS, simulated_sweep(axis, g.partner_waves, VOLTS), offset_waves=g.offset_waves
+    )
     grid = np.linspace(0, 20, 200001)
     volts = float(np.interp(waves, crystal(grid)[::-1], grid[::-1]))
     assert curve.retardance_for(volts) == pytest.approx(waves, abs=0.005)

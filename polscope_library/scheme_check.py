@@ -113,7 +113,10 @@ def load_states(paths):
             sys.exit("ERROR: %s is a single plane; need a 4- or 5-plane stack." % paths[0])
         stack = np.squeeze(stack)
         if stack.shape[0] not in (4, 5):
-            sys.exit("ERROR: leading axis is %d, expected 4 or 5 states. Shape=%s" % (stack.shape[0], stack.shape))
+            sys.exit(
+                "ERROR: leading axis is %d, expected 4 or 5 states. Shape=%s"
+                % (stack.shape[0], stack.shape)
+            )
         arrays = [stack[i] for i in range(stack.shape[0])]
         labels = ["plane %d" % i for i in range(stack.shape[0])]
     else:
@@ -231,7 +234,10 @@ def analyse(states, labels, blank=False, bin_factor=8, swing_waves=0.03, black_l
     if blank:
         er = extinction_ratio(means[ext_idx], float(np.mean(swing_means)), swing_waves, black_level)
         print("")
-        print("  Extinction ratio (recOrder definition, swing=%.4f, black level=%.1f):" % (swing_waves, black_level))
+        print(
+            "  Extinction ratio (recOrder definition, swing=%.4f, black level=%.1f):"
+            % (swing_waves, black_level)
+        )
         if not np.isfinite(er):
             print("    n/a -- extinction mean is at or below the black level.")
         else:
@@ -268,7 +274,10 @@ def analyse(states, labels, blank=False, bin_factor=8, swing_waves=0.03, black_l
     print("-" * 74)
     print("CHECK 2  Pair identity  I(+S1)+I(-S1) == I(+S2)+I(-S2)   [the decisive one]")
     print("-" * 74)
-    print("  Computed on %dx%d-binned data to keep per-pixel noise from setting the" % (bin_factor, bin_factor))
+    print(
+        "  Computed on %dx%d-binned data to keep per-pixel noise from setting the"
+        % (bin_factor, bin_factor)
+    )
     print("  residual floor. Lower residual = better. Indices are 1-based positions among the")
     print("  four swing states, in the order listed above with extinction removed.")
     print("")
@@ -286,7 +295,10 @@ def analyse(states, labels, blank=False, bin_factor=8, swing_waves=0.03, black_l
     # With no sample, all four swing states are identical and every pairing
     # scores the same -- that is "inconclusive", not "no pairing fits".
     swing_stack = np.stack(swing_waves)
-    modulation = float(np.mean(swing_stack.max(axis=0) - swing_stack.min(axis=0)) / max(np.mean(swing_stack), 1e-12))
+    modulation = float(
+        np.mean(swing_stack.max(axis=0) - swing_stack.min(axis=0))
+        / max(np.mean(swing_stack), 1e-12)
+    )
 
     print("")
     print("  Swing-state modulation: %.3f%% of mean" % (100.0 * modulation))
@@ -316,16 +328,25 @@ def analyse(states, labels, blank=False, bin_factor=8, swing_waves=0.03, black_l
             print("             until the calibration provenance is established.")
     elif modulation < 0.02:
         print("  INCONCLUSIVE: this field carries almost no birefringent signal")
-        print("        (modulation %.3f%%), so all three pairings score alike and none" % (100.0 * modulation))
+        print(
+            "        (modulation %.3f%%), so all three pairings score alike and none"
+            % (100.0 * modulation)
+        )
         print("        can be distinguished. This is the expected outcome on a blank or")
         print("        background field -- it is not a failure.")
         print("        -> Re-run on a field with visible birefringent structure")
         print("           (collagen works well). Use --blank on background fields, where")
         print("           CHECK 1 above is the meaningful test.")
     elif ratio <= 2.0:
-        print("  INCONCLUSIVE: %s scores best but only %.2fx better than the next," % (best_name, ratio))
+        print(
+            "  INCONCLUSIVE: %s scores best but only %.2fx better than the next,"
+            % (best_name, ratio)
+        )
         print("        which is not a clear separation. There is some signal here")
-        print("        (modulation %.2f%%), so try a field with stronger, more varied" % (100.0 * modulation))
+        print(
+            "        (modulation %.2f%%), so try a field with stronger, more varied"
+            % (100.0 * modulation)
+        )
         print("        birefringence -- a field whose fibres all share one orientation")
         print("        cannot separate the two axes.")
     else:
@@ -394,7 +415,9 @@ def selftest():
     bext = b0 - b3
     bsw = b0 - np.cos(chi) * b3
     analyse(
-        [noisy(bext), noisy(bsw), noisy(bsw), noisy(bsw), noisy(bsw)], ["ext", "sw1", "sw2", "sw3", "sw4"], blank=True
+        [noisy(bext), noisy(bsw), noisy(bsw), noisy(bsw), noisy(bsw)],
+        ["ext", "sw1", "sw2", "sw3", "sw4"],
+        blank=True,
     )
 
 

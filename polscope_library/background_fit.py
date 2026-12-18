@@ -124,11 +124,17 @@ class EstimatedBackground:
         if int(self.order) != self.order or self.order < 0:
             raise ValueError(f"order must be a non-negative integer, got {self.order!r}")
         if int(self.block_size) != self.block_size or self.block_size < 2:
-            raise ValueError(f"block_size must be an integer of at least 2, got {self.block_size!r}")
+            raise ValueError(
+                f"block_size must be an integer of at least 2, got {self.block_size!r}"
+            )
         if self.max_block_retardance_nm is not None and not self.max_block_retardance_nm > 0:
-            raise ValueError(f"max_block_retardance_nm must be positive or None, got {self.max_block_retardance_nm!r}")
+            raise ValueError(
+                f"max_block_retardance_nm must be positive or None, got {self.max_block_retardance_nm!r}"
+            )
         if not 0.0 <= self.min_background_fraction <= 1.0:
-            raise ValueError(f"min_background_fraction must be within [0, 1], got {self.min_background_fraction!r}")
+            raise ValueError(
+                f"min_background_fraction must be within [0, 1], got {self.min_background_fraction!r}"
+            )
 
     @property
     def n_coefficients(self) -> int:
@@ -170,7 +176,9 @@ def _block_medians(image: np.ndarray, block_size: int) -> np.ndarray:
     is NaN.
     """
     rows, cols = image.shape[0] // block_size, image.shape[1] // block_size
-    blocks = image[: rows * block_size, : cols * block_size].reshape(rows, block_size, cols, block_size)
+    blocks = image[: rows * block_size, : cols * block_size].reshape(
+        rows, block_size, cols, block_size
+    )
     blocks = blocks.transpose(0, 2, 1, 3).reshape(rows, cols, block_size * block_size)
     # nanmedian warns on an all-NaN block, which is an expected case here.
     with warnings.catch_warnings():
@@ -196,7 +204,9 @@ def _terms(y: np.ndarray, x: np.ndarray, order: int) -> np.ndarray:
     return np.stack([y**i * x**j for i in range(order + 1) for j in range(order + 1 - i)], axis=-1)
 
 
-def _fit_surface(y: np.ndarray, x: np.ndarray, values: np.ndarray, order: int, shape: Tuple[int, int]) -> np.ndarray:
+def _fit_surface(
+    y: np.ndarray, x: np.ndarray, values: np.ndarray, order: int, shape: Tuple[int, int]
+) -> np.ndarray:
     """Least-squares polynomial through ``values`` at ``(y, x)``, evaluated on
     the full ``shape`` grid.
 
@@ -302,7 +312,13 @@ def fit_residual_background(
         )
     bs = int(settings.block_size)
     if bs > u.shape[0] or bs > u.shape[1]:
-        return u, v, BackgroundFit(False, f"skipped: image {u.shape} is smaller than one {bs} px block", 0, 0)
+        return (
+            u,
+            v,
+            BackgroundFit(
+                False, f"skipped: image {u.shape} is smaller than one {bs} px block", 0, 0
+            ),
+        )
 
     valid = np.asarray(valid, dtype=bool) & np.isfinite(u) & np.isfinite(v)
     u_in = np.where(valid, u, np.nan)
@@ -323,7 +339,9 @@ def fit_residual_background(
 
     total = int(mu.size)
     used = int(keep.sum())
-    needed = max(settings.n_coefficients + 1, int(np.ceil(settings.min_background_fraction * total)))
+    needed = max(
+        settings.n_coefficients + 1, int(np.ceil(settings.min_background_fraction * total))
+    )
     if used < needed:
         threshold = (
             f" at or below {settings.max_block_retardance_nm:g} nm"

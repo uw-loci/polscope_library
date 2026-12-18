@@ -107,7 +107,9 @@ def _as_state_stack(intensities: Sequence[np.ndarray] | np.ndarray, what: str) -
     """Coerce a per-state sequence or an array into a ``(states, ...)`` array."""
     arr = np.asarray(intensities, dtype=np.float64)
     if arr.ndim < 2:
-        raise ValueError(f"{what} must have a leading state axis plus at least one spatial axis; got shape {arr.shape}")
+        raise ValueError(
+            f"{what} must have a leading state axis plus at least one spatial axis; got shape {arr.shape}"
+        )
     return arr
 
 
@@ -218,15 +220,21 @@ def reconstruct(
     if method not in RECONSTRUCTION_METHODS:
         raise ValueError(f"method must be one of {RECONSTRUCTION_METHODS}, got {method!r}")
     if black_level:
-        intensities = np.maximum(0.0, _as_state_stack(intensities, "intensities") - float(black_level))
+        intensities = np.maximum(
+            0.0, _as_state_stack(intensities, "intensities") - float(black_level)
+        )
         if background_intensities is not None:
             background_intensities = np.maximum(
-                0.0, _as_state_stack(background_intensities, "background_intensities") - float(black_level)
+                0.0,
+                _as_state_stack(background_intensities, "background_intensities")
+                - float(black_level),
             )
 
     if method == "openpolscope":
         if scheme != "5-State":
-            raise NotImplementedError("method='openpolscope' is 5-State only; use method='qlipp' for 4-State data")
+            raise NotImplementedError(
+                "method='openpolscope' is 5-State only; use method='qlipp' for 4-State data"
+            )
         fit = None
         if estimated_background is None:
             retardance_rad, orientation, _dead = _ops.reconstruct_openpolscope(
@@ -240,7 +248,9 @@ def reconstruct(
         else:
             states = _as_state_stack(intensities, "intensities")
             if states.shape[0] != 5:
-                raise NotImplementedError("method='openpolscope' is 5-State only; use method='qlipp'")
+                raise NotImplementedError(
+                    "method='openpolscope' is 5-State only; use method='qlipp'"
+                )
             stage = _ops.corrected_differences(states, background_intensities, black_level=0.0)
             # den is in counts; below 1 the differences are noise over nothing,
             # and below 0 the pixel is past a quarter wave. Neither may anchor
@@ -259,11 +269,16 @@ def reconstruct(
                 # where the azimuth comes from applies, background or not.
                 stage.azimuth_from_raw = _ops.azimuth_from_raw_where_corrected(stage.den)
             retardance_rad, orientation, _dead = _ops.retardance_and_orientation(
-                stage, swing_waves, azimuth_reference_deg=azimuth_reference_deg, mirror=flip_orientation
+                stage,
+                swing_waves,
+                azimuth_reference_deg=azimuth_reference_deg,
+                mirror=flip_orientation,
             )
         # mirror is OpenPolScope's own flip and was applied inside; only the
         # rotation is left to the common helper.
-        orientation = _stokes.apply_orientation_offset(orientation, rotate=rotate_orientation, flip=False)
+        orientation = _stokes.apply_orientation_offset(
+            orientation, rotate=rotate_orientation, flip=False
+        )
         not_computed = np.full(np.shape(retardance_rad), np.nan)
         return Birefringence(
             retardance_nm=_stokes.radians_to_nanometers(retardance_rad, wavelength_nm),
@@ -283,9 +298,13 @@ def reconstruct(
     else:
         bg = _as_state_stack(background_intensities, "background_intensities")
         if bg.shape[0] != data_stokes.shape[0] and bg.shape[0] != np.shape(intensities)[0]:
-            raise ValueError("background_intensities must have the same number of states as intensities")
+            raise ValueError(
+                "background_intensities must have the same number of states as intensities"
+            )
         bg_stokes = stokes_from_intensities(bg, swing_waves, scheme=scheme)
-        inverse_bg_mueller = _stokes.mueller_from_stokes(*bg_stokes, direction="inverse", denom_floor=denom_floor)
+        inverse_bg_mueller = _stokes.mueller_from_stokes(
+            *bg_stokes, direction="inverse", denom_floor=denom_floor
+        )
         corrected = _stokes.mmul(inverse_bg_mueller, data_stokes)
 
     fit = None
@@ -299,17 +318,26 @@ def reconstruct(
             u = s1 / s3
             v = s2 / s3
         u, v, fit = fit_residual_background(
-            u, v, s3 > 0, retardance_scale=1.0, wavelength_nm=float(wavelength_nm), settings=estimated_background
+            u,
+            v,
+            s3 > 0,
+            retardance_scale=1.0,
+            wavelength_nm=float(wavelength_nm),
+            settings=estimated_background,
         )
         if fit.applied:
             corrected = np.array(corrected, copy=True)
             corrected[1] = np.where(s3 > 0, u * s3, s1)
             corrected[2] = np.where(s3 > 0, v * s3, s2)
 
-    retardance_rad, orientation, transmittance, depolarization = _stokes.estimate_adr_from_stokes(*corrected)
+    retardance_rad, orientation, transmittance, depolarization = _stokes.estimate_adr_from_stokes(
+        *corrected
+    )
     if azimuth_reference_deg:
         orientation = orientation + np.radians(float(azimuth_reference_deg))
-    orientation = _stokes.apply_orientation_offset(orientation, rotate=rotate_orientation, flip=flip_orientation)
+    orientation = _stokes.apply_orientation_offset(
+        orientation, rotate=rotate_orientation, flip=flip_orientation
+    )
 
     return Birefringence(
         retardance_nm=_stokes.radians_to_nanometers(retardance_rad, wavelength_nm),

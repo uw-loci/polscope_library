@@ -41,7 +41,10 @@ def orientation_to_vector(orientation_rad):
 
 def vector_to_orientation(sin2t, cos2t):
     """Inverse of :func:`orientation_to_vector`, returning ``[0, pi)``."""
-    return (np.arctan2(np.asarray(sin2t, dtype=np.float64), np.asarray(cos2t, dtype=np.float64)) % (2.0 * np.pi)) / 2.0
+    return (
+        np.arctan2(np.asarray(sin2t, dtype=np.float64), np.asarray(cos2t, dtype=np.float64))
+        % (2.0 * np.pi)
+    ) / 2.0
 
 
 def average_orientation(orientations, weights=None, axis=0):

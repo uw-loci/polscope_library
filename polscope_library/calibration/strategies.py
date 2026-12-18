@@ -26,7 +26,13 @@ from .instrument import RetardanceLimits
 from .session import CalibrationSession
 from .states import StateMove
 
-__all__ = ["STRATEGIES", "IterativeRefineSearch", "SearchStrategy", "SinglePassSearch", "StateOutcome"]
+__all__ = [
+    "STRATEGIES",
+    "IterativeRefineSearch",
+    "SearchStrategy",
+    "SinglePassSearch",
+    "StateOutcome",
+]
 
 
 @dataclass(frozen=True)
@@ -95,7 +101,13 @@ class SinglePassSearch:
     grid_lcb_waves: tuple = (0.25, 0.75)
 
     def solve(
-        self, session: CalibrationSession, move: StateMove, *, seed: tuple, bound_waves: float, reference: float
+        self,
+        session: CalibrationSession,
+        move: StateMove,
+        *,
+        seed: tuple,
+        bound_waves: float,
+        reference: float,
     ) -> StateOutcome:
         if move.kind == "extinction":
             return self._extinction(session, reference)
@@ -104,7 +116,9 @@ class SinglePassSearch:
         if move.kind == "scan":
             return self._scan(session, move, seed, bound_waves=bound_waves, reference=reference)
         if move.kind == "constrained":
-            return self._constrained(session, move, seed, bound_waves=bound_waves, reference=reference)
+            return self._constrained(
+                session, move, seed, bound_waves=bound_waves, reference=reference
+            )
         raise ValueError(f"unknown move kind {move.kind!r} for state {move.name!r}")
 
     # -- per kind ----------------------------------------------------------
@@ -129,18 +143,28 @@ class SinglePassSearch:
         for half_width_waves in (self.grid_step_waves, self.fine_bound_waves):
             for axis in ("LCA", "LCB"):
                 lo, hi = _window(session.get_lc(axis), half_width_waves, limits)
-                session.set_lc(axis, _bounded_min(session.intensity_objective, lo, hi, (axis, reference)))
+                session.set_lc(
+                    axis, _bounded_min(session.intensity_objective, lo, hi, (axis, reference))
+                )
 
         return self._settle(session, reference)
 
-    def _open_loop(self, session: CalibrationSession, seed: tuple, reference: float) -> StateOutcome:
+    def _open_loop(
+        self, session: CalibrationSession, seed: tuple, reference: float
+    ) -> StateOutcome:
         lca_waves, lcb_waves = seed
         session.set_lc("LCA", lca_waves)
         session.set_lc("LCB", lcb_waves)
         return self._settle(session, reference)
 
     def _scan(
-        self, session: CalibrationSession, move: StateMove, seed: tuple, *, bound_waves: float, reference: float
+        self,
+        session: CalibrationSession,
+        move: StateMove,
+        seed: tuple,
+        *,
+        bound_waves: float,
+        reference: float,
     ) -> StateOutcome:
         lca_waves, lcb_waves = seed
         session.set_lc("LCA", lca_waves)
@@ -152,7 +176,13 @@ class SinglePassSearch:
         return self._settle(session, reference)
 
     def _constrained(
-        self, session: CalibrationSession, move: StateMove, seed: tuple, *, bound_waves: float, reference: float
+        self,
+        session: CalibrationSession,
+        move: StateMove,
+        seed: tuple,
+        *,
+        bound_waves: float,
+        reference: float,
     ) -> StateOutcome:
         lca_waves, lcb_waves = seed
         session.set_lc("LCA", lca_waves)
@@ -178,7 +208,9 @@ class SinglePassSearch:
         palette is what the hardware will reproduce.
         """
         intensity = session.measure(reference)
-        return StateOutcome(session.get_lc("LCA"), session.get_lc("LCB"), intensity, intensity - reference)
+        return StateOutcome(
+            session.get_lc("LCA"), session.get_lc("LCB"), intensity, intensity - reference
+        )
 
 
 @dataclass
@@ -214,11 +246,19 @@ class IterativeRefineSearch:
             self.inner = SinglePassSearch()
 
     def solve(
-        self, session: CalibrationSession, move: StateMove, *, seed: tuple, bound_waves: float, reference: float
+        self,
+        session: CalibrationSession,
+        move: StateMove,
+        *,
+        seed: tuple,
+        bound_waves: float,
+        reference: float,
     ) -> StateOutcome:
         best = None
         for _ in range(max(1, self.n_iter)):
-            outcome = self.inner.solve(session, move, seed=seed, bound_waves=bound_waves, reference=reference)
+            outcome = self.inner.solve(
+                session, move, seed=seed, bound_waves=bound_waves, reference=reference
+            )
             if best is None or abs(outcome.residual) < abs(best.residual):
                 best = outcome
             if move.kind == "open_loop":

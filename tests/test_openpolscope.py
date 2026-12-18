@@ -51,10 +51,14 @@ def _library_order(states_openpolscope_order):
 def _encode_retardance(ret_nm, ceiling_nm, dead):
     factor = ret_nm / ceiling_nm
     counts = np.rint((VALUE_BIT - 1) * factor)
-    return np.where((factor > 1.0) | dead | ~np.isfinite(factor), VALUE_BIT, counts).astype(np.int64)
+    return np.where((factor > 1.0) | dead | ~np.isfinite(factor), VALUE_BIT, counts).astype(
+        np.int64
+    )
 
 
-def synth_states(retardance_rad, orientation_rad, swing_waves, transmittance=1000.0, depolarization=1.0):
+def synth_states(
+    retardance_rad, orientation_rad, swing_waves, transmittance=1000.0, depolarization=1.0
+):
     """Ideal 5-state intensities from a known sample, in library order."""
     shape = np.shape(retardance_rad)
     s = stokes_after_adr(
@@ -108,7 +112,9 @@ class TestBitExactOnASecondSession:
 
     def test_orientation_matches(self, crop2):
         r = self._run(crop2)
-        d = np.abs(np.degrees(r.orientation_rad) * 100.0 - crop2["orientation_counts"].astype(np.float64))
+        d = np.abs(
+            np.degrees(r.orientation_rad) * 100.0 - crop2["orientation_counts"].astype(np.float64)
+        )
         d = np.minimum(d, 18000.0 - d)
         assert np.percentile(d, 99) <= 100.0
 
@@ -180,12 +186,12 @@ class TestBitExactAgainstOpenPolScope:
 class TestRelationToQlipp:
     def test_identical_without_a_background(self, crop):
         """No background: the two formulations are the same function."""
-        kw = dict(
-            intensities=_library_order(crop["sample_states"]),
-            swing_waves=float(crop["swing"]),
-            wavelength_nm=float(crop["wavelength_nm"]),
-            black_level=float(crop["black_level"]),
-        )
+        kw = {
+            "intensities": _library_order(crop["sample_states"]),
+            "swing_waves": float(crop["swing"]),
+            "wavelength_nm": float(crop["wavelength_nm"]),
+            "black_level": float(crop["black_level"]),
+        }
         q = reconstruct(method="qlipp", **kw)
         o = reconstruct(method="openpolscope", **kw)
         m = np.isfinite(o.retardance_nm) & np.isfinite(q.retardance_nm) & (o.retardance_nm > 0.5)
@@ -201,13 +207,13 @@ class TestRelationToQlipp:
         OpenPolScope subtracts in its normalised difference space. This pins
         the size so a future change to either path shows up.
         """
-        kw = dict(
-            intensities=_library_order(crop["sample_states"]),
-            swing_waves=float(crop["swing"]),
-            wavelength_nm=float(crop["wavelength_nm"]),
-            background_intensities=_library_order(crop["background_states"]),
-            black_level=float(crop["black_level"]),
-        )
+        kw = {
+            "intensities": _library_order(crop["sample_states"]),
+            "swing_waves": float(crop["swing"]),
+            "wavelength_nm": float(crop["wavelength_nm"]),
+            "background_intensities": _library_order(crop["background_states"]),
+            "black_level": float(crop["black_level"]),
+        }
         q = reconstruct(method="qlipp", **kw)
         o = reconstruct(method="openpolscope", **kw)
         m = np.isfinite(o.retardance_nm) & (o.retardance_nm > 2.0)
@@ -223,7 +229,9 @@ class TestRelationToQlipp:
         is what makes the difference visible rather than a surprise on tissue.
         """
         swing_waves = 0.03
-        true_rad = np.array([0.10, 0.40, 0.49, 0.51, 0.60, 0.80, 0.95]) * np.pi  # waves * 2pi/2 -> up to ~half wave
+        true_rad = (
+            np.array([0.10, 0.40, 0.49, 0.51, 0.60, 0.80, 0.95]) * np.pi
+        )  # waves * 2pi/2 -> up to ~half wave
         orient = np.full(true_rad.shape, 0.3)
         states = synth_states(true_rad, orient, swing_waves)
         o = reconstruct(states, swing_waves, wavelength_nm=549.0, method="openpolscope")
@@ -289,7 +297,9 @@ class TestOptions:
         states = synth_states(np.array([0.3]), np.array([0.4]), 0.03)
         base = reconstruct(states, 0.03, 549.0, method="openpolscope")
         flipped = reconstruct(states, 0.03, 549.0, method="openpolscope", flip_orientation=True)
-        np.testing.assert_allclose((base.orientation_rad + flipped.orientation_rad) % np.pi, 0.0, atol=1e-9)
+        np.testing.assert_allclose(
+            (base.orientation_rad + flipped.orientation_rad) % np.pi, 0.0, atol=1e-9
+        )
 
     def test_openpolscope_does_not_fake_the_fields_it_does_not_compute(self):
         states = synth_states(np.array([0.3]), np.array([0.4]), 0.03)

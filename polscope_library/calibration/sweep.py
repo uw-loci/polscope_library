@@ -115,7 +115,9 @@ class RetardanceCurve:
     def voltage_for(self, waves) -> np.ndarray:
         """Voltage giving a retardance. Clamped outside the measured range."""
         # np.interp needs increasing x, and retardance decreases with voltage.
-        return np.interp(np.asarray(waves, dtype=np.float64), self.retardances[::-1], self.voltages[::-1])
+        return np.interp(
+            np.asarray(waves, dtype=np.float64), self.retardances[::-1], self.voltages[::-1]
+        )
 
     @property
     def span_waves(self) -> tuple:
@@ -243,7 +245,9 @@ def find_fringe_landmarks(
     is_max = (smoothed[1:-1] > smoothed[:-2]) & (smoothed[1:-1] >= smoothed[2:])
     is_min = (smoothed[1:-1] < smoothed[:-2]) & (smoothed[1:-1] <= smoothed[2:])
 
-    found = sorted([(int(i), "max") for i in interior[is_max]] + [(int(i), "min") for i in interior[is_min]])
+    found = sorted(
+        [(int(i), "max") for i in interior[is_max]] + [(int(i), "min") for i in interior[is_min]]
+    )
     if edge_margin > 0:
         last = len(v) - 1 - edge_margin
         found = [(i, kind) for i, kind in found if edge_margin <= i <= last]
@@ -330,8 +334,12 @@ def _retardance_between_fringes(voltages, intensity, landmarks):
     Returns ``(voltages, retardances)`` from the first fringe to the end of the
     sweep.
     """
-    highs = [intensity[np.argmin(np.abs(voltages - lm.voltage))] for lm in landmarks if lm.kind == "max"]
-    lows = [intensity[np.argmin(np.abs(voltages - lm.voltage))] for lm in landmarks if lm.kind == "min"]
+    highs = [
+        intensity[np.argmin(np.abs(voltages - lm.voltage))] for lm in landmarks if lm.kind == "max"
+    ]
+    lows = [
+        intensity[np.argmin(np.abs(voltages - lm.voltage))] for lm in landmarks if lm.kind == "min"
+    ]
     if not highs or not lows:
         return None
     top, bottom = float(np.mean(highs)), float(np.mean(lows))
@@ -401,7 +409,9 @@ def curve_from_sweep(
     -------
     RetardanceCurve
     """
-    landmarks = find_fringe_landmarks(voltages, intensities, smooth_window=smooth_window, min_separation=min_separation)
+    landmarks = find_fringe_landmarks(
+        voltages, intensities, smooth_window=smooth_window, min_separation=min_separation
+    )
     # Prefer the per-sample reconstruction; fall back to joining the fringes if
     # the pattern is too degenerate to normalise.
     dense = _retardance_between_fringes(
@@ -426,5 +436,8 @@ def curve_from_sweep(
 
     if offset_waves:
         r = r + float(offset_waves)
-        landmarks = [FringeLandmark(lm.voltage, lm.retardance_waves + float(offset_waves), lm.kind) for lm in landmarks]
+        landmarks = [
+            FringeLandmark(lm.voltage, lm.retardance_waves + float(offset_waves), lm.kind)
+            for lm in landmarks
+        ]
     return RetardanceCurve(voltages=v, retardances=r, landmarks=landmarks)

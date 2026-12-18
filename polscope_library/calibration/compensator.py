@@ -131,7 +131,10 @@ def retardances_for_stokes(stokes):
 
 
 def ideal_palette(
-    swing_waves, scheme="5-State", lca_ext_waves=EXTINCTION_LCA_WAVES, lcb_ext_waves=EXTINCTION_LCB_WAVES
+    swing_waves,
+    scheme="5-State",
+    lca_ext_waves=EXTINCTION_LCA_WAVES,
+    lcb_ext_waves=EXTINCTION_LCB_WAVES,
 ):
     """Nominal LC settings for a scheme, as the starting point for calibration.
 

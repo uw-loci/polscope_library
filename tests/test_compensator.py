@@ -29,7 +29,9 @@ class TestAgainstTheVerifiedMatrix:
     def test_ideal_palette_reproduces_the_system_matrix(self, scheme, swing_waves):
         palette_waves = ideal_palette(swing_waves, scheme)
         produced = np.stack([compensator_stokes(a, b) for a, b in palette_waves])
-        assert np.allclose(produced, calculate_stokes_to_intensity_matrix(swing_waves, scheme), atol=1e-12)
+        assert np.allclose(
+            produced, calculate_stokes_to_intensity_matrix(swing_waves, scheme), atol=1e-12
+        )
 
     @pytest.mark.parametrize("scheme", SCHEMES)
     def test_extinction_is_the_first_state(self, scheme):
@@ -105,7 +107,9 @@ class TestPaletteStructure:
         _symmetric_and_we_cannot_yet_explain_it.
         """
         nominal = {(0.25, 0.50), (0.25, 0.47), (0.25, 0.53), (0.22, 0.50), (0.28, 0.50)}
-        derived = {(round(float(a), 6), round(float(b), 6)) for a, b in ideal_palette(0.03, "5-State")}
+        derived = {
+            (round(float(a), 6), round(float(b), 6)) for a, b in ideal_palette(0.03, "5-State")
+        }
         assert derived == nominal
 
     def test_a_real_calibration_is_not_symmetric_and_we_cannot_yet_explain_it(self):

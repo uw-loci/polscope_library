@@ -66,12 +66,20 @@ class TestFrameTransforms:
         assert np.allclose(transform_orientation(o), o % np.pi)
 
     def test_rotation_adds_and_wraps(self):
-        assert np.isclose(np.rad2deg(transform_orientation(np.deg2rad(170.0), rotate_deg=30.0)), 20.0)
+        assert np.isclose(
+            np.rad2deg(transform_orientation(np.deg2rad(170.0), rotate_deg=30.0)), 20.0
+        )
 
     def test_result_is_always_in_range(self):
         rng = np.random.default_rng(1)
         o = rng.uniform(-10, 10, 500)
-        for kw in ({}, {"flip_x": True}, {"flip_y": True}, {"flip_x": True, "flip_y": True}, {"rotate_deg": -217.0}):
+        for kw in (
+            {},
+            {"flip_x": True},
+            {"flip_y": True},
+            {"flip_x": True, "flip_y": True},
+            {"rotate_deg": -217.0},
+        ):
             out = transform_orientation(o, **kw)
             assert out.min() >= 0.0 and out.max() < np.pi
 

@@ -21,7 +21,12 @@ See ``THIRD_PARTY_NOTICES.md`` for the upstream code this is derived from.
 """
 
 from .background_fit import BackgroundFit, EstimatedBackground, estimate_background
-from .birefringence import RECONSTRUCTION_METHODS, Birefringence, reconstruct, stokes_from_intensities
+from .birefringence import (
+    RECONSTRUCTION_METHODS,
+    Birefringence,
+    reconstruct,
+    stokes_from_intensities,
+)
 from .openpolscope import reconstruct_openpolscope
 from .orientation import (
     average_orientation,
